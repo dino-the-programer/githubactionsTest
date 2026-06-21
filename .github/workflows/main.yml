@@ -23,7 +23,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps: deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -33,7 +33,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: latest # Use the Node version your project requires
-          cache: 'npm'
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci # 'npm ci' is preferred for automated environments
