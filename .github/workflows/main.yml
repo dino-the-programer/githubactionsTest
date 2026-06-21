@@ -1,20 +1,52 @@
-name: My First GitHub Action
+name: Deploy React App to GitHub Pages
 
-# 1. Define when this action should run (The Trigger)
-on: [push]
+on:
+  # Triggers the workflow on push events targeting the default branch
+  push:
+    branches: ["main"] # Change to "master" if your default branch is named master
 
-# 2. Define what the action actually does
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
 jobs:
-  say-hello-job:
-    # Tell GitHub what kind of virtual machine to run this code on
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps: deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-
-    # The list of steps to execute sequentially
     steps:
-      # Step 1: Pulls your repository code into the virtual machine
-      - name: Check out repository code
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      # Step 2: Run a basic terminal command
-      - name: Run a greeting script
-        run: echo "Hello, world! Your GitHub Action is working perfectly."
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: latest # Use the Node version your project requires
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci # 'npm ci' is preferred for automated environments
+
+      - name: Build React App
+        run: npm run build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Vite uses 'dist', Create React App (CRA) uses 'build'
+          path: ./dist # Change to ./build if you used Create React App
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
