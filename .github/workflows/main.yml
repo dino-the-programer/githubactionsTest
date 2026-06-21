@@ -1,0 +1,20 @@
+name: My First GitHub Action
+
+# 1. Define when this action should run (The Trigger)
+on: [push]
+
+# 2. Define what the action actually does
+jobs:
+  say-hello-job:
+    # Tell GitHub what kind of virtual machine to run this code on
+    runs-on: ubuntu-latest
+
+    # The list of steps to execute sequentially
+    steps:
+      # Step 1: Pulls your repository code into the virtual machine
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      # Step 2: Run a basic terminal command
+      - name: Run a greeting script
+        run: echo "Hello, world! Your GitHub Action is working perfectly."
